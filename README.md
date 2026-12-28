@@ -1,12 +1,38 @@
 # Bird Atlas
 
-Bird Atlas listens for bird calls with BirdNET-Go and serves a private sightings log, playable clips, and an offline field guide at [http://bird-atlas/](http://bird-atlas/). The guide includes 421 species from the Greater Chicago and Greater Boston packs, with photos, range maps, and 420 credited field recordings.
+**Find out which birds are calling outside your window.** Bird Atlas uses BirdNET-Go to identify calls on a Raspberry Pi or home server. Open the dashboard on your phone to replay a clip, see when you last heard that species and compare its call with a field recording.
 
-**Upgrading an existing station?** Follow the [upgrade guide](UPGRADING.md) for the supported Linux home hub and Raspberry Pi paths, preserved data, and verification. The public source is [emilton/bird-atlas-public](https://github.com/emilton/bird-atlas-public).
+<p align="center">
+  <a href="docs/assembly/window-station.jpg"><img src="docs/assembly/window-station.jpg" width="32%" alt="Bird Atlas attached to a snowy window with two suction cups, its e-paper display facing the glass"></a>
+  <a href="docs/assembly/front-and-horn.jpg"><img src="docs/assembly/front-and-horn.jpg" width="32%" alt="Two finished stations showing the clear front lid and the flared microphone horn on the back"></a>
+  <a href="docs/assembly/inside-the-case.jpg"><img src="docs/assembly/inside-the-case.jpg" width="32%" alt="Open station showing the microphone and USB adapters beside the Raspberry Pi, audio board and display"></a>
+</p>
 
-For a Mac with a supported Docker Desktop installation, [build the station bundle and checksum from source](#build-the-full-station-bundle-from-a-clone) and follow the [Mac installation guide](station-container/MAC.md). A 2013 Mac Pro running Monterey or older without Docker needs a compatible native recorder and a macOS service adapter; that deployment is not validated by this release. See the [native macOS handoff](UPGRADING.md#older-intel-macos-without-docker).
+*On the window, on the workbench and inside the case. Select any photo to enlarge it.*
 
-For an OLED mounted sideways, select **Settings → Station mode → Horizontal mode** and save. The [display guide](station-oled/README.md) covers the screen layout and upgrade requirements.
+## Build a window station
+
+The clear lid faces the window so you can read the display from indoors. The black horn faces out, with the microphone just behind its opening. A single USB-C cable runs down from the case.
+
+**[Assemble the pictured station](docs/assembly/README.md)** · [3D print files](docs/assembly/README.md#1-print-and-test-the-fit) · [E-paper driver](station-epaper/README.md)
+
+The illustrated guide covers parts, wiring, mounting and your first recording. **Check the horn before drilling.** The [earlier OLED build (22-page PDF)](output/pdf/BirdNET-field-station-build-guide.pdf) uses a separate screw-on horn with a different hole pattern.
+
+## Get started
+
+- **Raspberry Pi** · [Prepare the recorder kit](station-lab/README.md#rebuild-the-installation-kit-on-the-prepared-mac) and [set up Wi-Fi from your phone](station-lab/pi-kit/README.md#phone-wi-fi-setup).
+- **Home server** · [Set up the recorder](station-container/README.md) and bookmark [http://bird-atlas/](http://bird-atlas/) on your home network. Recordings and sightings stay on your station.
+- **Field guide** · [Build the offline guide](field-guide/README.md) to browse 421 bird species from Greater Chicago and Greater Boston, with photos, range maps and 420 credited recordings.
+- **Existing station** · [Upgrade without losing your settings or recordings](UPGRADING.md).
+
+<details>
+<summary>Mac installation and sideways OLED screens</summary>
+
+On a Mac with a supported Docker Desktop installation, [build the station bundle and checksum](#build-the-full-station-bundle-from-a-clone) and follow the [Mac installation guide](station-container/MAC.md). For a 2013 Mac Pro running Monterey or older without Docker, see the [native macOS handoff](UPGRADING.md#older-intel-macos-without-docker). That configuration needs a compatible recorder and macOS service adapter and has not been validated.
+
+For a sideways OLED, select **Settings → Station mode → Horizontal mode** and save. The [OLED guide](station-oled/README.md) covers the layout and upgrade requirements.
+
+</details>
 
 ## Where the code lives
 
@@ -15,6 +41,7 @@ For an OLED mounted sideways, select **Settings → Station mode → Horizontal 
 | Home and Pi pages | [Dashboard templates](activity-mockup/README.md), [live page renderer](activity-mockup/station_pages.py) and [shared scripts and styles](activity-mockup/site_assets.py) |
 | Home recorder | [Input supervision](station-container/microphones/inputs.py), [controller](station-container/microphones/server.py), [release installer](station-container/microphones/install.py) and [sign-in service](station-container/access/README.md) |
 | Pi and shared recording logic | [Pi kit](station-lab/pi-kit/README.md), [activity queries](station-lab/pi-kit/station_activity.py) and [clip retention](station-lab/pi-kit/retention.py) |
+| Window station | [Assembly and parts](docs/assembly/README.md), [e-paper](station-epaper/README.md) and [OLED](station-oled/README.md) |
 | Offline guide | [Guide builder, artwork and media credits](field-guide/README.md) |
 | Testing | [Station lab](station-lab/README.md) and [Pi endurance checks](station-lab/RELIABILITY.md) |
 
@@ -78,7 +105,7 @@ Set `RELEASE_TAG` to the draft tag. Publish after these checks pass and the tag 
 - [Station services and Compose options](station-container/README.md)
 - [Field guide, source data, and media credits](field-guide/README.md)
 - [Regional photo packs and BirdNET-Go changes](regional-packs/INSTALL.md)
-- [Raspberry Pi kit](station-lab/pi-kit/README.md) and [field station build guide](output/pdf/BirdNET-field-station-build-guide.pdf)
+- [Raspberry Pi kit](station-lab/pi-kit/README.md) and [window station assembly](docs/assembly/README.md)
 
 The source snapshot includes the project's regional-pack changes to BirdNET-Go at upstream revision `2185590c83cb21811d57efcdd1ac11d81acc6244`. The Compose recorder runs the bundled x86-64 engine from `/opt/engine` in the base image pinned in `station-container/Dockerfile`. Upstream license notices and individual media credits accompany their files.
 

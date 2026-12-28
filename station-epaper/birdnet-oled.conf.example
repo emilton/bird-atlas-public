@@ -1,0 +1,13 @@
+# Set DATABASE and CLIPS to the active recorder's absolute paths on this Pi.
+DATABASE=/home/birdnet/.local/share/bird-atlas/observations.db
+CLIPS=/home/birdnet/.local/share/bird-atlas/clips
+BUILD_MANIFEST=/home/birdnet/birdnet-pi-test/build.json
+LABELS=/home/birdnet/birdnet-pi-test/internal/classifier/data/labels/V2.4/BirdNET_GLOBAL_6K_V2.4_Labels_en_us.txt
+ROTATION=270
+MODEL_VERSION=2.4
+# Change virtual to epd2in13-v4 only after completing the checks in EPAPER.md.
+BIRD_ATLAS_DISPLAY_DRIVER=virtual
+# Optional display-only coordinates in decimal degrees (west is negative).
+# Heard Today uses the recorder's saved location or Chicago when unset.
+# BIRD_ATLAS_LATITUDE=41.8833
+# BIRD_ATLAS_LONGITUDE=-87.6333
