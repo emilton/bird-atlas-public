@@ -1,0 +1,18 @@
+[Unit]
+Description=Bird Atlas embedded temperature control for %i
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/bird-atlas-thermal/thermal_control.py run --user %i
+ExecStopPost=/usr/bin/python3 /opt/bird-atlas-thermal/thermal_control.py cleanup --user %i
+RuntimeDirectory=bird-atlas-thermal-%i
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=multi-user.target

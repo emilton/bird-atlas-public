@@ -1,0 +1,60 @@
+services:
+  atlas:
+    environment:
+      BIRD_ATLAS_STATION_MODE: /microphones/station-mode.json
+      BIRD_ATLAS_LOCAL_PROXY: __LOCAL_PROXY__
+    volumes:
+      - __STATE__:/microphones:ro
+      - __RELEASE__/atlas_detector_settings.py:/opt/atlas/detector_settings.py:ro
+      - __RELEASE__/screen_preview.py:/opt/atlas/screen_preview.py:ro
+  display:
+    volumes:
+      - profile:/profile:ro
+      - __RELEASE__/station.py:/opt/station-oled/station.py:ro
+      - __RELEASE__/display.py:/opt/station-oled/display.py:ro
+      - __RELEASE__/screen_preview.py:/opt/station-oled/screen_preview.py:ro
+  recorder:
+    user: "__UID__:__GID__"
+    group_add:
+      - "__AUDIO_GID__"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    device_cgroup_rules: ["c 116:* rw"]
+    stop_grace_period: 90s
+    environment:
+      PYTHONPATH: /opt/atlas:/opt/station-site
+      PYTHONUNBUFFERED: "1"
+      BIRD_ATLAS_STATION_MODE: /microphones/station-mode.json
+      BIRD_ATLAS_PUBLIC_ORIGIN: __PUBLIC_ORIGIN__
+    command: [python3, /opt/microphones/server.py]
+    volumes:
+      - profile:/profile
+      - /proc/asound:/run/atlas-asound:ro
+      - /dev/snd:/dev/snd
+      - __STATE__:/microphones
+      - __RELEASE__:/opt/microphones:ro
+      - __ATLAS__:/opt/station-site:ro
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - |
+          import http.client, socket
+          with socket.socket(socket.AF_UNIX) as s:
+              s.settimeout(2)
+              s.connect('/microphones/control.sock')
+              s.sendall(b'GET /health HTTP/1.0\r\n\r\n')
+              response = http.client.HTTPResponse(s)
+              response.begin()
+              raise SystemExit(0 if response.status == 204 else 1)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  retention:
+    command: [python3, /opt/microphones/retain.py]
+    environment:
+      PYTHONPATH: /opt/atlas
+    volumes:
+      - __STATE__:/microphones
+      - __RELEASE__:/opt/microphones:ro

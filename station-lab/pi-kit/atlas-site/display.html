@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102a26">
+  <title>Bird Atlas · Display</title>
+  <link rel="icon" href="/birds/assets/norcar.png">
+  <link rel="stylesheet" href="/birds/display.css">
+  <script defer src="/birds/atlas/preview-portraits.js"></script>
+  <script defer src="/birds/display.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-7v4"/></symbol>
+  <symbol id="triangle" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.5v15l13-7.5z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7.5 5v14m9-14v14"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+<main>
+  <section class="feature" aria-labelledby="name">
+    <img id="photo" alt="" hidden>
+    <header>
+      <a class="brand" href="/birds/" aria-label="Bird Atlas activity"><svg aria-hidden="true"><use href="#wave"/></svg>Bird Atlas</a>
+      <span id="connection" role="status"><span id="station"></span><span id="status">Connecting</span></span>
+    </header>
+    <div class="caption">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="label"><svg aria-hidden="true"><use href="#wave"/></svg><span id="kind">Bird activity</span></div>
+        <h1 id="name">Connecting…</h1>
+        <p id="detail">Waiting for the station</p>
+      </div>
+      <div class="actions">
+        <button id="play" hidden><svg aria-hidden="true"><use id="play-icon" href="#triangle"/></svg><span id="play-label">Play call</span></button>
+        <a id="guide" hidden><svg aria-hidden="true"><use href="#book"/></svg>Field guide</a>
+        <button id="follow" hidden aria-label="Back to latest"><span>Back to </span>latest</button>
+      </div>
+      <p id="play-error" role="status" hidden>This recording is unavailable.</p>
+      <noscript>Turn on JavaScript to show detections.</noscript>
+      <audio id="audio" preload="none"></audio>
+    </div>
+  </section>
+  <aside aria-label="Station activity">
+    <div class="clock">
+      <div><time id="time">–:––</time> <span id="period"></span><p id="date">Station time</p></div>
+      <button id="fullscreen" aria-label="Full screen" hidden><svg aria-hidden="true"><use id="size-icon" href="#expand"/></svg></button>
+    </div>
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">Also heard</h2>
+      <div id="birds"></div>
+      <p id="quiet">Waiting for more birds</p>
+      <template id="bird-row">
+        <button class="bird">
+          <span class="thumb"><svg aria-hidden="true"><use href="#wave"/></svg><img alt="" hidden></span>
+          <span class="bird-name"></span>
+          <span class="when"><small>Yesterday</small><time></time></span>
+          <svg aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+      </template>
+    </section>
+    <section class="summary" aria-labelledby="day">
+      <div class="tally">
+        <h2 id="day">Today</h2>
+        <span><strong id="total">–</strong> <span id="unit">detections</span></span>
+        <span><strong id="count">–</strong> species</span>
+      </div>
+      <div id="hours" role="img" aria-label="Detections by hour"></div>
+      <div class="axis" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span></div>
+    </section>
+  </aside>
+</main>
+</body>
+</html>

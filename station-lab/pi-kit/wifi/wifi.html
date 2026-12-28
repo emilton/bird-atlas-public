@@ -1,0 +1,26 @@
+<section class="card" aria-labelledby="wifi-heading">
+<h2 id="wifi-heading">Wi-Fi</h2>
+<p id="wifi-state" aria-live="polite">Checking the station’s connection…</p>
+<form id="wifi-form">
+<label for="wifi-ssid">Home network name</label>
+<input id="wifi-ssid" type="text" list="wifi-networks" maxlength="32" required autocomplete="off" autocapitalize="none" spellcheck="false">
+<datalist id="wifi-networks"></datalist>
+<label for="wifi-password">Wi-Fi password</label>
+<input id="wifi-password" type="password" minlength="8" maxlength="64" required autocomplete="new-password">
+<small>Use a 2.4 GHz personal Wi-Fi network.</small>
+<label><input type="checkbox" id="wifi-hidden"> Hidden network</label>
+<button type="submit" id="wifi-join" disabled>Join home Wi-Fi</button>
+</form><p id="wifi-result" role="status"></p>
+<p id="wifi-alerts-next" hidden>After joining your home Wi-Fi, <a id="wifi-alerts-link">open Phone alerts</a> to enable notifications on this phone.</p>
+</section>
+<section class="card" aria-labelledby="station-name-heading">
+<h2 id="station-name-heading">Station name</h2>
+<form id="station-name-form">
+<label for="station-name">Name on your home network</label>
+<input id="station-name" type="text" maxlength="63" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="garden" pattern="[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?">
+<small id="station-address">Your station will be available at this name followed by .local.</small>
+<button type="submit" id="station-name-save" disabled>Save station name</button>
+</form><p id="station-name-result" role="status"></p>
+</section>
+<style>#wifi-form,#station-name-form{display:grid;gap:.55rem;max-width:30rem}#wifi-form input:not([type=checkbox]),#station-name{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:1px solid #95a69b;border-radius:.35rem}#wifi-form input[type=checkbox]{width:auto}#wifi-form button,#station-name-form button{justify-self:start}#wifi-form [hidden]{display:none}</style>
+<script defer src="/wifi-setup.js"></script>

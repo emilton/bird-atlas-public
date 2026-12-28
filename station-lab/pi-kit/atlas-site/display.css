@@ -1,0 +1,187 @@
+:root {
+  color-scheme: dark;
+  --paper: #fbf8e9;
+  --mint: #bed0c6;
+  --leaf: #cef18e;
+  --rule: rgba(216,237,212,.16);
+  --pad: clamp(20px,3.5vw,80px);
+  --side: clamp(17px,2.8vw,62px);
+  --type: clamp(16px,1.66vw,34px);
+  --serif: "Iowan Old Style", Georgia, "Times New Roman", serif;
+  font: 500 var(--type)/1.25 system-ui, sans-serif;
+  color: var(--paper);
+  background: #102a26;
+  -webkit-text-size-adjust: 100%;
+}
+* {box-sizing: border-box}
+body, h1, h2, p {margin: 0}
+[hidden] {display: none !important}
+button, a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:active, a:active {opacity: .75}
+:focus-visible {outline: 3px solid #ffcd69; outline-offset: 2px}
+svg {
+  width: 1.2em; height: 1.2em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.symbols {position: absolute; width: 0; height: 0}
+main {display: grid; grid-template-columns: 57% 43%; min-height: 100vh; min-height: 100dvh}
+.feature {
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; isolation: isolate;
+  padding: min(4vh,var(--pad)) var(--pad) min(6vh,var(--pad));
+  background: #214339;
+}
+.feature.scenery {background: #214339 url("/birds/assets/booper-woodland.png") center/cover}
+#photo, .feature::after, .thumb img {
+  position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover;
+}
+#photo {z-index: -2}
+.feature::after {
+  content: ""; z-index: -1;
+  background: linear-gradient(35deg,rgba(4,18,14,.72),transparent 48%),
+    linear-gradient(180deg,rgba(3,18,15,.68),transparent 20%,transparent 36%,rgba(3,19,15,.67) 67%,#071c19 100%);
+}
+header, .clock, .tally, .label, .actions, #connection {display: flex; align-items: center}
+header, .clock {justify-content: space-between; gap: .6rem}
+.brand {gap: .43em; font: bold 1.58rem/1 var(--serif); letter-spacing: -.045em; white-space: nowrap}
+.brand svg {padding: .23em; border: 1.5px solid; border-radius: 50%; color: var(--leaf)}
+#connection {
+  min-width: 0; border-radius: 2em; background: rgba(5,26,22,.74);
+  padding: .53em .95em; gap: .5em; font-size: max(14px,.85rem); font-weight: 600;
+}
+#connection::before {content: ""; width: .53em; height: .53em; border-radius: 50%; flex: none; background: #ffcc77}
+#connection.ready::before {background: #b6f880; box-shadow: 0 0 0 4px rgba(184,236,139,.12)}
+#station {overflow: hidden; text-overflow: ellipsis; text-transform: capitalize}
+#status:empty, #connection:not(.ready) #station {display: none}
+.caption {text-shadow: 0 2px 12px rgba(1,17,11,.35)}
+.label {gap: .55em; color: var(--leaf); font-size: max(14px,.79rem); text-transform: uppercase; letter-spacing: .14em; font-weight: 750}
+.label svg {width: 1.65em; height: 1.65em}
+h1 {
+  font: 600 min(5.1vw,9vh)/1.02 var(--serif); letter-spacing: -.038em;
+  margin: .16em 0 .25em; text-wrap: balance; overflow-wrap: anywhere;
+}
+h1.long {font-size: min(4.25vw,7.7vh)}
+#detail {font-size: 1.09rem; font-variant-numeric: tabular-nums; text-wrap: pretty}
+.actions {gap: .68rem; flex-wrap: wrap}
+.actions > * {
+  gap: .45em; border-radius: 3em; margin-top: min(3.8vh,1.5rem);
+  padding: .77em 1.22em; border: 1px solid #ffffff80; font-weight: 650; text-shadow: none;
+  background: rgba(9,31,25,.35);
+}
+#play {background: var(--leaf); border-color: var(--leaf); color: #102b20}
+#follow {border: 0; display: block; min-width: 44px; padding-inline: .4em; background: transparent; text-decoration: underline; text-underline-offset: .25em}
+#play-error {margin-top: .6em; color: #ffdaae}
+aside {
+  display: flex; flex-direction: column;
+  padding: min(4.5vh,var(--side)) var(--side);
+  background: linear-gradient(150deg,#173731,#0d2423 88%);
+}
+#time {font-size: clamp(36px,min(5.7vw,9vh),128px); font-weight: 550; line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums}
+#period {font-size: 1.12rem; font-weight: 650; margin-left: .16em}
+#date {margin-top: .32em; color: var(--mint)}
+#fullscreen {border-radius: 50%; border: 1px solid #ffffff45; width: max(48px,2.5rem); height: max(48px,2.5rem)}
+#fullscreen svg {width: 1.3rem; height: 1.3rem}
+h2 {font: 600 1.43rem/1.15 var(--serif); letter-spacing: -.02em}
+.history {flex: 1; display: flex; flex-direction: column; margin: 4.9vh 0 2.6vh}
+.history h2 {margin-bottom: 1vh}
+#quiet {color: var(--mint); margin-top: .7em}
+#birds {flex: 1; display: grid; grid-template-rows: repeat(4,1fr)}
+#birds:empty {display: none}
+.bird {
+  display: grid; grid-template-columns: auto 1fr auto auto; text-align: left; width: 100%;
+  gap: clamp(8px,1.1vw,32px); padding-block: .4vh;
+}
+.bird + .bird {border-top: 1px solid var(--rule)}
+.bird[aria-pressed=true] {color: var(--leaf)}
+.bird[aria-pressed=true] .thumb {outline: 2px solid var(--leaf); outline-offset: 2px}
+.bird-name {font-weight: 600; line-height: 1.14; overflow-wrap: anywhere}
+.thumb {
+  position: relative; overflow: hidden; border-radius: 50%; display: grid; place-items: center;
+  background: #305048; color: var(--leaf); width: clamp(38px,min(5.6vw,8.4vh),128px); aspect-ratio: 1;
+}
+.bird > svg {color: #b0c2b4; margin-left: -.42em; width: 1em}
+.when {text-align: right; color: var(--mint); font-size: max(14px,.86rem); white-space: nowrap; font-variant-numeric: tabular-nums}
+.when small {display: block; font-size: .82em; margin-bottom: .18em}
+.summary {border-top: 1px solid #ffffff45; padding-top: 2.9vh}
+.tally {gap: 1.4vw; font-size: max(15px,.86rem); color: var(--mint); align-items: baseline}
+.tally h2 {margin-right: auto; color: var(--paper)}
+.tally strong {font-size: 1.22em; color: var(--paper)}
+#hours {display: flex; align-items: flex-end; height: 7vh; margin: 2.3vh 0 1vh; gap: .38vw}
+#hours span {flex: 1; background: var(--leaf); min-height: 4px; border-radius: .17em .17em .05em .05em}
+#hours .zero {background: #456259}
+.axis {display: grid; grid-template-columns: repeat(4,1fr); color: var(--mint); font-size: max(12px,.7rem)}
+@media (max-height: 560px), (min-aspect-ratio: 2/1) {
+  :root {--type: clamp(15px,min(1.72vw,3.6vh),24px)}
+  aside {padding-block: 3vh}
+  .history {margin: 2.6vh 0 1.5vh}
+  .summary {padding-top: 2vh}
+  #hours {height: 6vh; margin: 1.5vh 0 .8vh}
+  .actions > * {padding: .63em .94em}
+}
+@media (max-height: 425px) {
+  .clock > div {display: flex; align-items: baseline; gap: .35em}
+  #date {margin-left: .5em; font-size: .91rem}
+  #time {font-size: 1.8rem}
+  .history {margin-block: 1vh}
+  .history h2 {margin-bottom: 0}
+  #hours,.axis {display: none}
+}
+@media (max-width: 880px) {
+  :root {--side: 2.1vw}
+  .actions {gap: .4rem}
+  .actions > * {padding-inline: .85em}
+  #follow {padding-inline: .2em; font-size: .9rem}
+  .tally {font-size: 14px}
+  .tally h2 {font-size: 1.25rem}
+}
+@media (min-width: 580px) and (max-width: 765px) {
+  :root {--type: 14px; --pad: 2.7vw}
+  main {grid-template-columns: 54% 46%}
+  .brand {font-size: 1.36rem}
+  .bird {gap: 6px}
+  .bird > svg {display: none}
+  .thumb {width: 34px}
+  .actions {gap: .42em; font-size: 13px}
+  .actions > * {padding-inline: .66em}
+  #follow {padding-inline: 0; text-transform: capitalize; font-size: inherit}
+  #follow span {display: none}
+  .tally {gap: 1vw; font-size: 13px}
+  .tally h2 {font-size: 1.16rem}
+  .clock > div {display: block}
+  #date {font-size: .9rem; margin-left: 0}
+}
+@media (max-height: 360px) {
+  aside {padding-block: 1.6vh}
+  .bird {min-height: 44px}
+  .thumb {width: 32px}
+  .feature {padding-block: 6px 14px}
+}
+@media (max-width: 579px), (max-aspect-ratio: 11/10) {
+  main {display: flex; flex-direction: column}
+  .feature {min-height: max(420px,66vh); padding-block: 16px 26px}
+  aside {padding: 24px var(--pad)}
+  .brand {font-size: 1.4rem}
+  h1 {font-size: 10vw}
+  h1.long {font-size: 8vw}
+  .actions {font-size: 15px}
+  .actions > * {margin-top: .85rem}
+  .bird {min-height: 68px}
+  #birds {grid-template-rows: auto}
+  .thumb {width: 50px}
+  .tally {gap: 4vw}
+}

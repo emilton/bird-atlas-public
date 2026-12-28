@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Welcome to Bird Atlas</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#213c30;background:#f1f3e9}*{box-sizing:border-box}body{margin:0}main{max-width:42rem;margin:auto;padding:1.5rem 1rem 3rem}header{padding:1rem 0}h1{font-size:2rem;margin:.3rem 0}h2{font-size:1.25rem;margin-top:0}p,li{line-height:1.55}.card{background:#fffef8;border:1px solid #d2ddcd;border-radius:14px;padding:1.25rem;margin:1rem 0}a{color:#205c3d}button,.button{display:inline-block;background:#205c3d;color:white;border:0;border-radius:8px;padding:.8rem 1rem;font:inherit;text-decoration:none;cursor:pointer;min-height:44px}button:disabled{opacity:.55;cursor:wait}input:not([type=checkbox]){display:block;width:100%;font:inherit;padding:.75rem;border:1px solid #8c9f90;border-radius:7px}label{display:block;margin:.8rem 0 .4rem}small,.note{color:#536859}small{display:block;line-height:1.5}summary{cursor:pointer;padding:.5rem 0;min-height:44px}details>form{margin-top:.6rem}#wifi-result:empty{display:none}#wifi-result{border-left:3px solid #c88938;padding-left:.75rem}ol{padding-left:1.3rem}li+li{margin-top:.6rem}[hidden]{display:none!important}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ce8d39;outline-offset:3px}.secondary{background:#e4ecdf;color:#213c30}.actions{display:flex;gap:.75rem;flex-wrap:wrap}
+</style><script defer src="/wifi-setup.js"></script></head>
+<body><main data-phone-setup>
+<header><p>YOUR OWN LITTLE BIRD STATION</p><h1>Welcome to Bird Atlas</h1><p>Choose how you’d like to connect. You can change this later.</p></header>
+<section class="card"><h2>Start exploring</h2><p>Use the station’s BirdAtlas Wi-Fi to view your birds, play saved calls, and explore the field guide. No home Wi-Fi is needed.</p>
+<p><a class="button" href="/birds/">Use Bird Atlas now</a></p><small>If your phone says “No internet,” keep this Wi-Fi connection. Open the website in Safari or Chrome if the Wi-Fi sign-in window closes.</small></section>
+<section class="card"><h2>Connect to your home Wi-Fi</h2><p>Your phone can then stay on its usual Wi-Fi while you visit <a id="setup-station-link" href="http://garden.local/">http://garden.local/</a>.</p>
+<p id="wifi-state" role="status" aria-live="polite">Checking your station…</p>
+<details id="setup-home"><summary>Choose my home Wi-Fi</summary>
+<form id="wifi-form"><label for="wifi-ssid">Home Wi-Fi name</label><input id="wifi-ssid" list="wifi-networks" required maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false"><datalist id="wifi-networks"></datalist>
+<label for="wifi-password">Wi-Fi password</label><input id="wifi-password" type="password" required minlength="8" maxlength="64" autocomplete="new-password">
+<label><input id="wifi-show-password" type="checkbox"> Show password</label>
+<small>Use your normal home network with 2.4 GHz enabled. Your phone can use either Wi-Fi band.</small>
+<details><summary>My network is hidden</summary><label><input id="wifi-hidden" type="checkbox"> Join a hidden network</label></details>
+<p>After you choose Join, BirdAtlas Wi-Fi will disconnect. Put your phone back on your home Wi-Fi, then open the station address above. Allow about a minute. If it cannot connect, the same BirdAtlas Wi-Fi and QR code will work again.</p>
+<button id="wifi-join" type="submit" disabled>Join home Wi-Fi</button></form></details>
+<p id="wifi-result" role="status" aria-live="polite"></p><button id="wifi-retry" type="button" class="secondary" hidden>Check connection again</button></section>
+<section class="card" id="setup-online"><h2>Birds on your phone, wherever you are</h2><p id="setup-online-status">Checking online access and phone alerts…</p>
+<p><a id="setup-online-link" class="button" hidden>Set up phone alerts</a></p>
+<details id="setup-alert-help" hidden><summary>Enable alerts on your phone</summary><ol><li>Open the online address above and sign in with your station password.</li><li>On iPhone, use Safari’s Share menu → Add to Home Screen, then open the new Bird Atlas icon. On Android, continue in Chrome.</li><li>In Phone alerts, turn on alerts and choose Save changes. Allow notifications when your phone asks.</li><li>Star a bird in Activity or Register, then use Send test alert in Settings.</li></ol></details></section>
+<footer><p class="note">Need to change something? <a href="/birds/atlas/settings.html">Station settings</a> · <a href="/birds/atlas/status.html">Station status</a></p><noscript><p>Enable JavaScript to connect home Wi-Fi. You can still <a href="/birds/">open Bird Atlas</a>.</p></noscript></footer>
+</main></body></html>

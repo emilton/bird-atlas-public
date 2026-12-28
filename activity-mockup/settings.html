@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-device="preview">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Bird Atlas</title>
+<link rel="stylesheet" href="../field-guide/assets/mast.css"><link rel="stylesheet" href="station.css">
+</head><body><a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-inner">
+<a class="brand" href="index.html"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></svg></span>Bird Atlas</a>
+<nav aria-label="Main navigation"><a class="atlas-nav" href="index.html#chicago/day">Activity</a><a class="atlas-nav" href="index.html#chicago/register">Register</a><a class="atlas-nav" href="../field-guide/dist/index-chicago.html">Atlas</a><a href="status.html">Status</a><a class="current" aria-current="page" href="settings.html">Settings</a><a class="atlas-nav" href="index.html#booper">Who’s Calling?</a></nav>
+</div></header>
+<main id="main"><header class="page-heading"><h1>Settings</h1><p id="scope">Configure audio and bird detection.</p></header>
+<form id="profile"><fieldset id="controls" disabled>
+<section class="card" aria-labelledby="bird-heading"><h2 id="bird-heading">Bird detection</h2>
+<div class="confidence-default"><div class="label-line"><label for="global">Default confidence</label><output for="global" id="global-value">0.80</output></div>
+<input id="global" type="range" min="0" max="1" step=".01" value="0.80"></div>
+<div class="search"><div><label for="search">Find a bird</label><input id="search" type="search" list="matches" autocomplete="off" placeholder="Common or scientific name" aria-describedby="search-note"><datalist id="matches"></datalist></div>
+<button id="add" class="secondary" type="button">Add bird</button></div><small id="search-note" role="status"></small>
+<div id="overrides" role="region" aria-label="Individual bird confidence overrides" tabindex="0"></div><small id="empty">All birds use the default confidence.</small></section>
+<section class="card" id="station-mode-settings" aria-labelledby="mode-heading">
+<h2 id="mode-heading">Station mode</h2>
+<div id="station-mode-form"><fieldset id="mode-controls" disabled>
+<label class="mode-toggle"><input type="checkbox" id="embedded-mode" aria-describedby="mode-help"> Embedded mode</label>
+<p id="mode-help">Embedded mode keeps the essentials visible. Uncheck it for all settings.</p>
+<div id="embedded-microphone-row"><label for="embedded-microphone">Microphone for embedded mode</label>
+<select id="embedded-microphone"><option value="primary">Station microphone</option></select></div>
+</fieldset><p id="mode-status" role="status" aria-live="polite"></p></div>
+<fieldset id="display-settings" hidden disabled>
+<label class="mode-toggle"><input type="checkbox" id="horizontal-mode" aria-describedby="display-help"> Horizontal mode</label>
+<p id="display-help">Rotate the station display 90° so the sections read from left to right. Uncheck for portrait.</p>
+</fieldset>
+<details class="card" id="thermal-settings" aria-labelledby="thermal-heading" hidden>
+<summary id="thermal-heading">Temperature control</summary>
+<p>Keep recognition near a target processor temperature in Embedded mode.</p>
+<fieldset id="thermal-controls" disabled>
+<label class="mode-toggle"><input id="thermal-enabled" type="checkbox"> Enable temperature control</label>
+<label for="thermal-target">Target temperature (°C)</label>
+<input id="thermal-target" type="number" min="45" max="80" step="1" value="65" required>
+<small>Recognition may slow down while the Pi cools. Firmware overheat protection remains active.</small>
+</fieldset><p id="thermal-state" role="status"></p></details>
+</section>
+<section class="card" id="audio-settings" data-standard-settings aria-labelledby="audio-heading"><h2 id="audio-heading">Audio settings</h2>
+<div id="settings-playback-control"><label for="settings-playback">Recording playback on this device</label>
+<select id="settings-playback"><option value="original">Original</option><option value="enhanced">Enhanced</option></select></div>
+<div><label for="overlap">Window overlap</label><div class="stepper">
+<input id="overlap" type="number" min="0" max="2.9" step="any" value="0.75" required><span>s</span>
+<div class="step-buttons"><button type="button" id="up" aria-label="Increase overlap" title="Increase overlap">▴</button><button type="button" id="down" aria-label="Decrease overlap" title="Decrease overlap">▾</button></div></div>
+</div>
+<p id="cadence"></p></section>
+<!--microphone-settings-->
+<!--phone-alert-settings-->
+<div class="actions settings-actions"><button id="save" type="submit">Save changes</button><a id="connected" href="http://127.0.0.1:8765/settings.html" target="_blank" rel="noopener">Review on USB-connected Pi</a></div>
+<p role="status" id="status"></p>
+<details class="card" id="history" hidden><summary>Settings history</summary><ol id="events"></ol></details>
+</fieldset></form>
+<section class="card" id="reset-settings"><h2>Reset station</h2>
+<p>Erase all logged birds, the register, saved recordings, confidence overrides and preferences. Detection confidence returns to 80%. Wi-Fi connections, the station address and administrator login stay available.</p>
+<button type="button" id="reset-station" class="secondary">Reset station…</button>
+<p id="reset-status" role="status"></p></section>
+<dialog id="password-dialog" aria-labelledby="password-title">
+<form method="dialog"><h2 id="password-title">Station settings</h2>
+<label for="settings-password">Settings password</label><input id="settings-password" type="password" autocomplete="current-password" required>
+<p id="password-error" role="status"></p><div class="actions"><button value="save">Continue</button>
+<button type="button" class="secondary" id="password-cancel">Cancel</button></div></form></dialog>
+</main>
+<script type="application/json" id="catalog"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const connected = document.documentElement.dataset.device === "connected";
+  const overlap = $("overlap"), global = $("global"), search = $("search"), form = $("profile");
+  const rows = new Map();
+  const status = text => { $("status").textContent = text; };
+  const dialog = $("password-dialog");
+  $("password-cancel").onclick = () => dialog.close("cancel");
+  function askPassword(retry) {
+    const input = $("settings-password");
+    input.value = ""; dialog.returnValue = "";
+    $("password-error").textContent = retry ? "Incorrect password. Try again." : "";
+    return new Promise(resolve => {
+      dialog.addEventListener("close", () => {
+        const value = dialog.returnValue === "save" ? input.value : null;
+        input.value = ""; resolve(value);
+      }, {once:true});
+      dialog.showModal(); input.focus();
+    });
+  }
+  let stationPassword, passwordPrompt;
+  async function settingsRequest(url, options) {
+    const headers = new Headers(options.headers);
+    if (stationPassword) headers.set("X-Bird-Atlas-Password", stationPassword);
+    let response = await fetch(url, {...options, headers});
+    while (response.status === 401) {
+      if (!passwordPrompt) passwordPrompt = askPassword(!!stationPassword).finally(() => { passwordPrompt = null; });
+      const password = await passwordPrompt;
+      if (password === null) throw Error("Settings password entry was canceled.");
+      stationPassword = btoa(String.fromCharCode(...new TextEncoder().encode(password)));
+      headers.set("X-Bird-Atlas-Password", stationPassword);
+      response = await fetch(url, {...options, headers});
+    }
+    return response;
+  }
+  window.birdAtlasSettingsRequest = settingsRequest;
+  $("reset-station").onclick = async () => {
+    if (!connected) return;
+    const password = await askPassword(false);
+    if (password === null) return;
+    if (!confirm("Erase this station’s logged birds, recordings and preferences and restore defaults? This cannot be undone.")) return;
+    const button = $("reset-station"); button.disabled = true;
+    $("reset-status").textContent = "Resetting station…";
+    try {
+      const response = await fetch(window.birdAtlasMode?.hub ? "/api/microphones/reset" : "/api/station/reset", {
+        method:"POST", headers:{"Content-Type":"application/json", "X-Bird-Atlas-Password":btoa(String.fromCharCode(...new TextEncoder().encode(password)))},
+        body:JSON.stringify({confirm:"reset"})});
+      const value = await response.json();
+      if (!response.ok || !value.reset) throw Error(value.error || "Reset could not be confirmed.");
+      for (const key of Object.keys(localStorage)) if (key.startsWith("bird-atlas")) localStorage.removeItem(key);
+      location.reload();
+    } catch (error) { $("reset-status").textContent = error.message; button.disabled = false; }
+  };
+
+  window.birdAtlasLiveHeaders = () => stationPassword ? {"X-Bird-Atlas-Password":stationPassword} : {};
+  const sections = new Map();
+  let submitting = false;
+  window.birdAtlasSettings = {
+    register(name, section) { sections.set(name, section); },
+    notice: status
+  };
+  async function saveChanges(event) {
+    event.preventDefault();
+    if (submitting || !form.reportValidity()) return;
+    if (search.value.trim() && !addBird()) return;
+    const order = ["Station mode", "Display", "Temperature control", "Microphones", "Bird detection", "Audio playback", "Phone alerts"];
+    const changed = Array.from(sections).filter(([, section]) => section.changed()).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
+    if (!changed.length) { status("No changes to save."); return; }
+    try { for (const [, section] of changed) section.validate?.(); }
+    catch (error) { status(error.message); return; }
+    // A notification subscription must begin in this Save changes gesture.
+    // Start preparation before the first await, then write only if it succeeds.
+    const prepared = new Map();
+    for (const [name, section] of changed) {
+      try { prepared.set(name, Promise.resolve(section.prepare?.())); }
+      catch (error) { prepared.set(name, Promise.reject(error)); }
+    }
+    const completed = new Set(), notes = [];
+    submitting = true; $("controls").disabled = true; status("Saving changes…");
+    try {
+      await Promise.all(prepared.values());
+      for (const [name, section] of changed) {
+        const note = await section.save(await prepared.get(name));
+        completed.add(name); if (note) notes.push(note);
+      }
+      window.history.replaceState(null,"",location.pathname);
+      status("Changes saved." + (notes.length ? " " + notes.join(" ") : ""));
+    } catch (error) {
+      const prefix = (completed.size || error.saved) ? "Some changes were saved. " : error.uncertain ? "Some changes may have been saved. " : "Changes were not saved. ";
+      status(prefix + (error.message || "Check the station connection and try again."));
+    } finally {
+      for (const [name, section] of changed) if (!completed.has(name))
+        prepared.get(name).then(value => section.cancel?.(value)).catch(() => {});
+      $("controls").disabled = false; submitting = false;
+      window.dispatchEvent(new Event("bird-atlas-settings-saved"));
+    }
+  }
+  form.onsubmit = saveChanges;
+  const format = value => Number.isInteger(value * 100) ? value.toFixed(2) : String(value);
+  const inRange = (n,max) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= max;
+  let birds, common, etag, savedProfile;
+  // Compression proxies can weaken the HTTP validator without changing this
+  // application's canonical profile revision. Keep its exact hash for CAS.
+  const revisionTag = value => /^W\/"[a-f0-9]{64}"$/.test(value || "") ? value.slice(2) : value;
+  async function loadDisplay() {
+    const response = await fetch("/api/detector?display=1", {cache:"no-store", signal:AbortSignal.timeout(8000)});
+    if (response.status === 404) return;
+    if (!response.ok) throw Error();
+    const value = await response.json();
+    if (value?.window_s === 3) return; // An older station ignored the query and returned the detector profile.
+    if (typeof value?.horizontal !== "boolean") throw Error();
+    const checkbox = $("horizontal-mode");
+    let saved = value.horizontal, tag = revisionTag(response.headers.get("ETag"));
+    checkbox.checked = saved;
+    $("display-settings").hidden = $("display-settings").disabled = false;
+    window.birdAtlasSettings.register("Display", {
+      changed: () => checkbox.checked !== saved,
+      async save() {
+        const horizontal = checkbox.checked;
+        const response = await settingsRequest("/api/detector", {method:"POST", cache:"no-store",
+          headers:{"Content-Type":"application/json", ...(tag ? {"If-Match":tag} : {})},
+          body:JSON.stringify({display:{horizontal}})});
+        let result;
+        try { result = await response.json(); } catch {}
+        if (!response.ok) throw Error(typeof result?.error === "string" && result.error.length <= 300
+          ? result.error : "Could not save the display orientation. Check the station connection and try again.");
+        if (result?.horizontal !== horizontal) {
+          const error = Error("The station did not confirm the display orientation. Reload to check the saved setting.");
+          error.uncertain = true; throw error;
+        }
+        saved = horizontal;
+        tag = revisionTag(response.headers.get("ETag"));
+      }
+    });
+  }
+  if (connected) loadDisplay().catch(() => {
+    $("display-help").textContent = "Could not load the display orientation. Reload to retry.";
+    $("display-settings").hidden = false;
+  });
+  window.birdAtlasSettings.register("Bird detection", {
+    changed: () => !!savedProfile && profileKey(profile()) !== savedProfile,
+    validate() { if (!validProfile(profile())) throw Error("Check the bird detection settings."); },
+    async save() {
+      const desired = profile(), data = JSON.stringify(desired);
+      if (connected) {
+        const headers = {"Content-Type":"application/json"};
+        if (etag) headers["If-Match"] = etag;
+        const response = await settingsRequest("/api/detector", {method:"POST", headers, body:data, cache:"no-store"});
+        if (response.status === 429) throw Error("Too many save attempts. Wait a minute and try again.");
+        let value;
+        try { value = await response.json(); } catch {}
+        if (!response.ok) throw Error(typeof value?.error === "string" && value.error.length <= 300
+          ? value.error : "Could not save bird detection settings. Check the station connection and try again.");
+        if (!validProfile(value) || profileKey(value) !== profileKey(desired)) {
+          const error = Error("The station did not confirm the requested bird confidence and audio settings. Your changes are still here; try saving again.");
+          error.uncertain = true; throw error;
+        }
+        etag = revisionTag(response.headers.get("ETag")); show(value);
+        savedProfile = profileKey(profile()); await historyList();
+      } else {
+        localStorage.setItem("bird-atlas-detector", data); savedProfile = profileKey(profile());
+        return "Bird detection settings are saved on this device.";
+      }
+    }
+  });
+  function profile() {
+    return {window_s:3, overlap_s:overlap.valueAsNumber, threshold:global.valueAsNumber,
+      species_thresholds:Object.fromEntries(Array.from(rows, ([name,input]) => [name,input.valueAsNumber]))};
+  }
+  function profileKey(value) {
+    return JSON.stringify({...value, species_thresholds:Object.fromEntries(Object.entries(value.species_thresholds).sort(([a], [b]) => a.localeCompare(b, "en")))});
+  }
+  function validProfile(p) {
+    return p && p.window_s === 3 && inRange(p.overlap_s,2.9) && inRange(p.threshold,1)
+      && p.species_thresholds && typeof p.species_thresholds === "object" && !Array.isArray(p.species_thresholds)
+      && Object.entries(p.species_thresholds).every(([name,value]) => common.has(name) && inRange(value,1));
+  }
+  function render() {
+    const step = 3 - overlap.valueAsNumber;
+    $("up").disabled = overlap.valueAsNumber >= 2.9;
+    $("down").disabled = overlap.valueAsNumber <= 0;
+    $("global-value").textContent = format(global.valueAsNumber);
+    $("cadence").textContent = overlap.validity.valid
+      ? "One prediction every " + Number(step.toFixed(3)) + " seconds · " + Number((60 / step).toFixed(1)) + " per minute"
+      : "Choose an overlap from 0 to 2.9 seconds.";
+    $("empty").hidden = rows.size > 0;
+    if (!connected) {
+      const p = profile();
+      if (validProfile(p)) $("connected").href = "http://127.0.0.1:8765/settings.html#profile=" + encodeURIComponent(JSON.stringify(p));
+      else $("connected").removeAttribute("href");
+    }
+  }
+  function stepOverlap(direction) {
+    const value = Number.isFinite(overlap.valueAsNumber) ? overlap.valueAsNumber : 0.75;
+    overlap.value = Math.max(0,Math.min(2.9,Math.round((value + direction * .05) * 100) / 100));
+    overlap.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  $("up").onclick = () => stepOverlap(1);
+  $("down").onclick = () => stepOverlap(-1);
+  overlap.onkeydown = event => {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault(); stepOverlap(event.key === "ArrowUp" ? 1 : -1);
+    }
+  };
+  function setSlider(input, value) {
+    // Keep older imported cutoffs exact until the owner moves the slider.
+    input.step = Math.abs(value * 100 - Math.round(value * 100)) < 1e-12 ? ".01" : "any";
+    input.value = String(value);
+  }
+  function addRow(name, value) {
+    const row = document.createElement("div"), label = document.createElement("label");
+    const latin = document.createElement("small"), input = document.createElement("input"), remove = document.createElement("button");
+    row.className = "bird"; label.textContent = common.get(name); latin.textContent = name; label.append(latin);
+    Object.assign(input, {type:"range",min:"0",max:"1",id:"cutoff-"+encodeURIComponent(name)});
+    setSlider(input,value);
+    const readout = document.createElement("output"); readout.htmlFor.add(input.id);
+    readout.textContent = format(input.valueAsNumber);
+    input.oninput = () => { readout.textContent = format(input.valueAsNumber); };
+    label.htmlFor = input.id; input.setAttribute("aria-label", common.get(name) + " confidence");
+    remove.type = "button"; remove.className = "secondary"; remove.textContent = "Remove"; remove.setAttribute("aria-label","Remove confidence override for " + common.get(name));
+    remove.onclick = () => { rows.delete(name); row.remove(); render(); status(common.get(name) + " will use the default confidence."); search.focus(); };
+    row.append(label,input,readout,remove); $("overrides").append(row); rows.set(name,input);
+    return input;
+  }
+  function show(p) {
+    overlap.value = p.overlap_s; setSlider(global,p.threshold);
+    rows.clear(); $("overrides").replaceChildren();
+    Object.entries(p.species_thresholds).sort(([a],[b]) => common.get(a).localeCompare(common.get(b))).forEach(([name,value]) => addRow(name,value));
+    render();
+  }
+  const normalize = s => s.trim().toLowerCase();
+  const choice = ([name,english]) => english + " · " + name;
+  search.oninput = () => {
+    const query = normalize(search.value);
+    $("matches").replaceChildren(); $("search-note").textContent = "";
+    if (!query) return;
+    const matches = birds.filter(pair => normalize(choice(pair)).includes(query)).slice(0,24);
+    for (const pair of matches) { const option = document.createElement("option"); option.value = choice(pair); $("matches").append(option); }
+    if (!matches.length) $("search-note").textContent = "No matching bird in this model.";
+  };
+  function addBird() {
+    const query = normalize(search.value);
+    const matches = birds.filter(pair => [...pair, choice(pair)].some(value => normalize(value) === query));
+    if (matches.length !== 1) { $("search-note").textContent = "Choose a bird from the suggestions or enter its full name."; search.focus(); return false; }
+    if (!global.reportValidity()) return false;
+    const [name,english] = matches[0];
+    const existing = rows.has(name);
+    const input = rows.get(name) || addRow(name,global.valueAsNumber);
+    search.value = ""; search.oninput(); render(); input.focus();
+    status(existing ? english + " already has a confidence override." : "Set the confidence for " + english + ".");
+    return true;
+  }
+  $("add").onclick = addBird;
+  search.onkeydown = event => { if (event.key === "Enter") { event.preventDefault(); addBird(); } };
+  form.addEventListener("input", event => { if (event.target !== search) { status(""); render(); } });
+  async function readJSON(url) {
+    const r = await fetch(url,{cache:"no-store"});
+    if (!r.ok) throw Error("Could not read settings.");
+    return r.json();
+  }
+  async function historyList() {
+    $("history").hidden = false;
+    const list = $("events"); list.replaceChildren();
+    try {
+      const recent = await readJSON("/api/detector/history");
+      for (const event of recent) {
+        const li = document.createElement("li"), at = document.createElement("time");
+        at.dateTime = event.at; at.textContent = new Date(event.at).toLocaleString();
+        li.append(at);
+        function line(label, [from,to], display) {
+          const detail = document.createElement("div");
+          detail.textContent = label + " · " + display(from) + " → " + display(to); li.append(detail);
+        }
+        const change = event.changes;
+        if (change.overlap_s) line("Window overlap",change.overlap_s,n => n + " s");
+        if (change.threshold) line("Default confidence",change.threshold,format);
+        for (const [name,pair] of Object.entries(change.species_thresholds || {})) line(common.get(name) || name,pair,n => n === null ? "default" : format(n));
+        list.append(li);
+      }
+      if (!recent.length) list.textContent = "No saved changes yet.";
+    } catch { list.textContent = "Could not load settings history."; }
+  }
+  try {
+    if (connected) {
+      $("scope").hidden = true;
+      $("connected").hidden = true;
+    }
+    const embedded = $("catalog").textContent.trim();
+    birds = embedded ? JSON.parse(embedded) : await readJSON("detector-birds.json");
+    common = new Map(birds);
+    let current = profile();
+    if (connected) {
+      const r = await fetch("/api/detector",{cache:"no-store"});
+      if (!r.ok) throw Error();
+      current = await r.json(); etag = revisionTag(r.headers.get("ETag"));
+      if (!validProfile(current)) throw Error();
+      savedProfile = profileKey(current);
+      const fragment = new URLSearchParams(location.hash.slice(1));
+      const legacy = new URLSearchParams(location.search).get("overlap");
+      if (fragment.has("profile")) {
+        let proposed;
+        try { proposed = JSON.parse(fragment.get("profile")); } catch {}
+        if (validProfile(proposed)) {
+          current = {...proposed, species_thresholds:{...current.species_thresholds,...proposed.species_thresholds}};
+          status("Dashboard values are ready for review. Save to apply them on this station.");
+        } else status("The dashboard profile could not be read. Showing saved settings.");
+      } else if (legacy && legacy.trim() && inRange(Number(legacy),2.9)) {
+        current.overlap_s = Number(legacy); status("Review the proposed overlap and save to apply it.");
+      }
+      await historyList();
+    } else {
+      try {
+        const draft = JSON.parse(localStorage.getItem("bird-atlas-detector"));
+        if (validProfile(draft)) current = draft;
+        else {
+          const legacy = localStorage.getItem("bird-atlas-overlap");
+          if (legacy && legacy.trim() && inRange(Number(legacy),2.9)) current.overlap_s = Number(legacy);
+        }
+      } catch {}
+    }
+    show(current); savedProfile ||= profileKey(profile()); $("controls").disabled = false;
+  } catch {
+    status("Could not load bird detection settings. Reload to retry.");
+    $("controls").disabled = false;
+    for (const id of ["overlap", "global", "search", "add", "up", "down"]) $(id).disabled = true;
+  }
+})();
+</script></body></html>

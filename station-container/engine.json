@@ -1,0 +1,22 @@
+{
+  "source": {
+    "commit": "2185590c83cb21811d57efcdd1ac11d81acc6244",
+    "dirty": true,
+    "changes_sha256": "d3fc8c08f3f67a754278483ad4d4152b403d0d28d03d52fc56289398951b6836"
+  },
+  "onnxruntime": "1.32.0",
+  "model": "BirdNET 2.4",
+  "precision": "INT8",
+  "backend": "ONNX",
+  "architectureBinaries": {
+    "linux-arm64": "b16bddd439f2c3397cda9ea4557126041cf784b89db493e8994289d7f14172ce",
+    "linux-amd64": "5687fc6d2f3b4832bf841cd4b4cf858951547c0cbb64f80858b270828da699f8"
+  },
+  "files": {
+    "bin/birdnet-go": "5687fc6d2f3b4832bf841cd4b4cf858951547c0cbb64f80858b270828da699f8",
+    "build.json": "eb7492467711945c45dcc614f8faba8c0e16824dbc552ce2e0e6019fefa669e3",
+    "model/BirdNET_INT8_ARM.onnx": "6a2323fe8f99c2af4bb325cf8f11b52748a86aa1f2c9e706c1ae7f907289521a",
+    "model/BirdNET_MData_V2.onnx": "b1810073d16c6c39df95a7419f9a11a02f98dbea562c96d4993c6af52b54b271",
+    "model/BirdNET_GLOBAL_6K_V2.4_Labels_en_us.txt": "b50b77b7c3dfe40cd637e8cccdca0173a0a4ddee8867b830ff3c1a566f477f16"
+  }
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh Bird Atlas microphone after attachment for %i
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/%i/birdnet-pi-test/auto_capture.py refresh --user %i
+TimeoutStartSec=20s

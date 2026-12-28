@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183c34">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Welcome · Bird Atlas</title>
+  <link rel="stylesheet" href="/login.css">
+  <script src="/login.js" defer></script>
+</head>
+<body>
+  <main class="welcome">
+    <section class="landscape" aria-label="An illustrated woodland stream">
+      <a class="wordmark" href="/login" aria-label="Bird Atlas home"><span class="mark" aria-hidden="true">b.</span> Bird Atlas</a>
+      <div class="landscape-copy">
+        <p class="eyebrow">A little closer to nature</p>
+        <h1>There’s a whole <br>world out there.</h1>
+        <p>Listen in. See who’s visiting.<br>Get to know the birds around you.</p>
+      </div>
+      <span class="landscape-caption">Your own window into the wild.</span>
+    </section>
+    <section class="entry" aria-labelledby="sign-in-title">
+      <div class="entry-content">
+        <div class="small-bird" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M15 35c9 2 15-5 22-12 4-4 10-3 13 1l7 2-7 4c-1 10-7 17-17 17-7 0-13-4-18-12Z" fill="currentColor"/><path d="m15 35-9-9 13 3M32 47l-3 8m10-9 2 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="44" cy="25" r="1.5" fill="#faf9f5"/><path d="M25 35c5 2 12 0 15-5" stroke="#faf9f5" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <p class="eyebrow entry-eyebrow">Welcome back</p>
+        <h2 id="sign-in-title">Come on in.</h2>
+        <p class="intro">Sign in for live listening, recent sightings,<br class="desktop-break"> and your field guide.</p>
+        <form id="login-form" action="/auth/login" method="post">
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+            <button class="reveal" type="button" id="reveal" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <p id="login-error" class="error" role="alert" hidden></p>
+          <button class="sign-in" type="submit"><span id="submit-label">Sign in</span><span class="spinner" aria-hidden="true"></span></button>
+          <p class="session-note">You’ll stay signed in on this device for 7 days.</p>
+        </form>
+      </div>
+      <footer>Bird Atlas <span aria-hidden="true">·</span> A place to notice more.</footer>
+    </section>
+  </main>
+</body>
+</html>

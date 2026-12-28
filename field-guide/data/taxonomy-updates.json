@@ -1,0 +1,30 @@
+{
+  "winwre3": {
+    "scientificName": "Nannus hiemalis",
+    "note": "The 2026 eBird/Clements Checklist moved the Winter Wren to Nannus. Older recordings use Troglodytes hiemalis.",
+    "source": "https://www.birds.cornell.edu/clementschecklist/updates-and-corrections-october-2026-page-2/"
+  },
+  "yebcha": {
+    "family": "Icteridae",
+    "familyCommon": "Troupials and Allies",
+    "note": "In 2026, the eBird/Clements Checklist placed the chat in the blackbird family, Icteridae.",
+    "source": "https://www.birds.cornell.edu/clementschecklist/introduction/updateindex/october-2026/"
+  },
+  "willet1": {
+    "members": [
+      {"commonName": "Saltmarsh Willet", "scientificName": "Tringa semipalmata"},
+      {"commonName": "Prairie Willet", "scientificName": "Tringa inornata"}
+    ],
+    "aliases": ["Eastern Willet", "Western Willet"],
+    "note": "The 2026 eBird/Clements Checklist recognizes two species. Records and seasonal ratings labeled Willet cover both.",
+    "source": "https://www.birds.cornell.edu/clementschecklist/updates-and-corrections-october-2026/"
+  },
+  "marwre": {
+    "members": [
+      {"commonName": "Eastern Marsh Wren", "scientificName": "Cistothorus palustris"},
+      {"commonName": "Western Marsh Wren", "scientificName": "Cistothorus paludicola"}
+    ],
+    "note": "The 2026 eBird/Clements Checklist recognizes two species. Records and seasonal ratings labeled Marsh Wren cover both.",
+    "source": "https://www.birds.cornell.edu/clementschecklist/updates-and-corrections-october-2026/"
+  }
+}
